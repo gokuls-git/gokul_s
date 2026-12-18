@@ -1,0 +1,577 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens saved from the Tweaks panel of the Claude Design file.
+ * Single dark look by choice, so there are no light tokens.
+ */
+:root {
+  color-scheme: dark;
+  --ink: #0d0d0d; /* page */
+  --raised: #151715; /* cover art ground */
+  --paper: #ece6d8; /* primary text */
+  --mute: #a39a8b; /* secondary text */
+  --rule: #2a2d29; /* hairlines */
+  --volt: #ffb02e; /* the one accent */
+  --cool: #8fa8c8; /* lighting only: the enterprise chapters */
+  --gutter-x: clamp(16px, 4vw, 64px);
+  --hero-ratio: 5.66; /* width of GOKUL S in em, so it spans the gutters */
+  --hero-size: calc((100vw - 2 * var(--gutter-x)) / var(--hero-ratio));
+  --display-stretch: 125%;
+  --section-y: clamp(112px, 12vw, 176px);
+  --parallax: 12.5; /* % of the frame a thumbnail overscans at each edge */
+}
+
+@layer base {
+  html {
+    background: var(--ink);
+  }
+
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+    margin: 0;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--volt);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--volt);
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  /* One gutter for every band */
+  .gutter {
+    padding-left: max(var(--gutter-x), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gutter-x), env(safe-area-inset-right, 0px));
+  }
+
+  /* Type roles */
+  .display {
+    font-stretch: var(--display-stretch);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+
+  .condensed {
+    font-stretch: 75%;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 0.95;
+  }
+
+  .eyebrow {
+    color: var(--mute);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .outline-type {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--volt);
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hero */
+  .hero-name {
+    font-size: var(--hero-size);
+    line-height: 0.8;
+    padding-bottom: 0.04em;
+    white-space: nowrap;
+  }
+
+  /* Everything the intro controls stays hidden until it has taken over */
+  .js [data-hero-name],
+  .js [data-hero-fade],
+  .js [data-hero-svg],
+  .js:has(#hero) .site-header,
+  .js [data-hero-3d],
+  .js .chapter-rail {
+    visibility: hidden;
+  }
+
+  .intro-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--volt);
+  }
+
+  [data-hero-name] .char {
+    transition:
+      color 0.45s ease,
+      -webkit-text-stroke-color 0.45s ease;
+  }
+
+  .scroll-track {
+    background: var(--rule);
+    display: block;
+    height: 44px;
+    overflow: hidden;
+    position: relative;
+    width: 1px;
+  }
+
+  .scroll-track::after {
+    animation: scroll-drop 1.8s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+    background: var(--volt);
+    content: '';
+    height: 16px;
+    left: 0;
+    position: absolute;
+    top: -16px;
+    width: 1px;
+  }
+
+  .scroll-cue:hover .scroll-track {
+    background: var(--mute);
+  }
+
+  /* Elements GSAP moves every frame are promoted up front */
+  .char,
+  [data-year],
+  [data-track],
+  .thumb-inner {
+    will-change: transform;
+  }
+
+  .fade-up {
+    will-change: opacity, transform;
+  }
+
+  .site-header {
+    background: linear-gradient(var(--ink) 60%, transparent);
+  }
+
+  /* Timeline spine */
+  .spine-label {
+    color: var(--mute);
+    transition: color 0.3s ease;
+  }
+
+  .spine-label.is-on {
+    color: var(--volt);
+  }
+
+  [data-spine-fill] {
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
+  /* Stack */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .chips li {
+    color: var(--paper);
+    font-size: 15px;
+  }
+
+  /* Work */
+  .thumb {
+    aspect-ratio: 5 / 4;
+    background: var(--raised);
+    max-width: 100%;
+    overflow: hidden;
+    position: relative;
+    will-change: clip-path;
+  }
+
+  .thumb-inner {
+    height: calc(100% + var(--parallax) * 2%);
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: calc(var(--parallax) * -1%);
+  }
+
+  .cover {
+    display: block;
+    height: 100%;
+    opacity: 0.8;
+    transition:
+      opacity 0.5s ease,
+      transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+    width: 100%;
+  }
+
+  .work:hover .cover {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  /* Contact */
+  .contact-title {
+    cursor: default;
+    font-size: var(--hero-size);
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .contact-title .char {
+    display: inline-block;
+    transition: color 0.25s ease;
+  }
+
+  .contact-title .char.is-near {
+    color: var(--volt);
+  }
+
+  .mask-bleed {
+    display: block;
+    margin: -0.12em -0.25em;
+    overflow: hidden;
+    padding: 0.12em 0.25em;
+  }
+
+  .magnetic {
+    align-items: center;
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--paper);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 16px;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 26px;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+    will-change: transform;
+  }
+
+  .magnetic:hover {
+    background: var(--volt);
+    border-color: var(--volt);
+    color: var(--ink);
+  }
+
+  .magnetic [data-magnetic-label] {
+    align-items: center;
+    display: inline-flex;
+    gap: 8px;
+    will-change: transform;
+  }
+}
+
+@layer components {
+  /* ── Story chrome ─────────────────────────────── */
+  .atmosphere {
+    background:
+      radial-gradient(
+        60vmax 60vmax at var(--warm-x) var(--warm-y),
+        color-mix(in srgb, var(--volt) calc(var(--warm-a) * 100%), transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        65vmax 65vmax at var(--cool-x) var(--cool-y),
+        color-mix(in srgb, var(--cool) calc(var(--cool-a) * 100%), transparent),
+        transparent 70%
+      );
+    inset: 0;
+    pointer-events: none;
+    position: fixed;
+    z-index: 0;
+  }
+
+  .atmosphere-grid {
+    background-image: radial-gradient(circle, var(--rule) 1px, transparent 1.6px);
+    background-size: 44px 44px;
+    height: 140vh;
+    inset: 0 0 auto;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000, transparent 80%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000, transparent 80%);
+    opacity: 0.5;
+    pointer-events: none;
+    position: fixed;
+    will-change: transform;
+    z-index: 0;
+  }
+
+  /* Numbers only, so the rail fits in the page gutter; labels appear on hover or focus. */
+  .rail-item {
+    align-items: center;
+    color: var(--mute);
+    display: flex;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    gap: 8px;
+    letter-spacing: 0.08em;
+    min-height: 24px;
+    position: relative;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+
+  .rail-label {
+    background: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    opacity: 0;
+    padding: 3px 10px;
+    pointer-events: none;
+    position: absolute;
+    right: calc(100% + 8px);
+    transform: translateX(6px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .rail-item:hover .rail-label,
+  .rail-item:focus-visible .rail-label {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rail-item:hover,
+  .rail-item.is-on {
+    color: var(--volt);
+  }
+
+  .rail-number::after {
+    background: currentColor;
+    content: '';
+    display: inline-block;
+    height: 1px;
+    margin-left: 6px;
+    transition: width 0.3s ease;
+    vertical-align: middle;
+    width: 6px;
+  }
+
+  .rail-item.is-on .rail-number::after {
+    width: 16px;
+  }
+
+  /* ── Build sequence ───────────────────────────── */
+  .build-stage .eyebrow {
+    transition: color 0.4s ease;
+  }
+
+  .build-stage.is-on .eyebrow {
+    color: var(--volt);
+  }
+
+  /* ── Architecture stack ───────────────────────── */
+  .layer-item {
+    border-left: 1px solid var(--rule);
+    padding: 6px 0 6px 16px;
+    transition:
+      border-color 0.4s ease,
+      opacity 0.4s ease;
+  }
+
+  .layer-list:has(.is-on) .layer-item:not(.is-on) {
+    opacity: 0.6;
+  }
+
+  .layer-item.is-on {
+    border-left-color: var(--volt);
+  }
+
+  .principle {
+    transition: color 0.4s ease;
+  }
+
+  .principle.is-on {
+    color: var(--paper);
+  }
+
+  .iso-stage {
+    perspective: 1800px;
+  }
+
+  .iso-stack {
+    height: min(46vh, 360px, 62vw);
+    left: 50%;
+    position: absolute;
+    top: 62%;
+    transform: translate(-50%, -50%) rotateX(58deg) rotateZ(-32deg);
+    transform-style: preserve-3d;
+    width: min(46vh, 360px, 62vw);
+  }
+
+  .iso-plate {
+    background: color-mix(in srgb, var(--raised) 88%, transparent);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    color: var(--mute);
+    display: flex;
+    flex-direction: column;
+    inset: 0;
+    padding: 22px;
+    position: absolute;
+    transition:
+      border-color 0.4s ease,
+      color 0.4s ease,
+      box-shadow 0.4s ease;
+    will-change: transform;
+  }
+
+  .iso-plate.is-on {
+    border-color: var(--volt);
+    box-shadow: 0 0 60px -20px var(--volt);
+    color: var(--volt);
+  }
+
+  .iso-chip {
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--paper);
+    font-size: 12px;
+    padding: 3px 10px;
+  }
+
+  .iso-pulse {
+    background: var(--volt);
+    border-radius: 999px;
+    box-shadow: 0 0 24px 6px var(--volt);
+    height: 14px;
+    left: calc(50% - 7px);
+    opacity: 0;
+    position: absolute;
+    top: calc(50% - 7px);
+    width: 14px;
+  }
+
+  /* ── Expertise graph ──────────────────────────── */
+  .graph-edge {
+    fill: none;
+    stroke: var(--rule);
+    stroke-dasharray: 1;
+    stroke-width: 1.2;
+    transition:
+      stroke 0.3s ease,
+      opacity 0.3s ease;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .graph-edge.is-on {
+    stroke: var(--volt);
+    stroke-width: 1.6;
+  }
+
+  .graph-edge.is-dim {
+    opacity: 0.25;
+  }
+
+  .graph-node {
+    align-items: center;
+    background: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--paper);
+    display: inline-flex;
+    font-size: 13px;
+    gap: 8px;
+    padding: 6px 12px;
+    transition:
+      border-color 0.3s ease,
+      color 0.3s ease,
+      opacity 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .graph-node::before {
+    background: var(--mute);
+    border-radius: 999px;
+    content: '';
+    height: 6px;
+    width: 6px;
+  }
+
+  .graph-node.is-concept::before {
+    background: var(--volt);
+  }
+
+  .graph-node.is-on {
+    border-color: var(--volt);
+    color: var(--volt);
+  }
+
+  .graph-node.is-dim {
+    opacity: 0.35;
+  }
+
+  /* ── Closing statement ────────────────────────── */
+  /* Unlit words stay readable: 3.5:1 against the page, above the large-text minimum. */
+  .next-word {
+    color: color-mix(in srgb, var(--paper) 42%, var(--ink));
+    transition: color 0.35s ease;
+  }
+
+  .next-word.is-lit {
+    color: var(--paper);
+  }
+
+  /* ── Case study slides ────────────────────────── */
+  .project-slide {
+    background: color-mix(in srgb, var(--ink) 96%, transparent);
+  }
+
+  [data-slide-inner] {
+    will-change: transform, opacity;
+  }
+}
+
+@layer utilities {
+  .section-y {
+    padding-block: var(--section-y);
+  }
+}
+
+@keyframes scroll-drop {
+  to {
+    transform: translateY(60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Scroll-length tracks collapse; each stage shows its finished state. */
+  .scrolly {
+    height: auto;
+  }
+
+  .scrolly-stage {
+    min-height: 100svh;
+    position: relative;
+  }
+
+  .next-word {
+    color: var(--paper);
+  }
+
+  .scroll-track::after {
+    animation: none;
+    top: 0;
+  }
+
+  .cover,
+  .magnetic,
+  .spine-label {
+    transition: none;
+  }
+}
